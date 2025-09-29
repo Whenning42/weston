@@ -1330,16 +1330,20 @@ vnc_backend_create(struct weston_compositor *compositor,
 
 		weston_log("TLS support activated\n");
 	} else {
-		ret = nvnc_enable_auth(backend->server, NVNC_AUTH_REQUIRE_AUTH,
-				       vnc_handle_auth, NULL);
-		if (ret) {
-			weston_log("Failed to enable authentication\n");
-			goto err_output;
-		}
+    // Disable password authentication when tls is turned off.
+    // This patch is in place to support passwordless local
+    // connections for bounce_desktop. You should probably
+    // use --address=127.0.0.1 when using this flag.
+    //
+		// ret = nvnc_enable_auth(backend->server, NVNC_AUTH_REQUIRE_AUTH,
+		// 		       vnc_handle_auth, NULL);
+		// if (ret) {
+		// 	weston_log("Failed to enable authentication\n");
+		// 	goto err_output;
+		// }
 
 		weston_log(
-			"warning: VNC enabled without Transport Layer "
-			"Security!\n");
+			"warning: Running without any authentication!\n");
 	}
 
 	ret = weston_plugin_api_register(compositor, WESTON_VNC_OUTPUT_API_NAME,
