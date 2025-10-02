@@ -9751,8 +9751,7 @@ weston_load_module(const char *name, const char *entrypoint,
 	if (name[0] != '/') {
 		len = weston_module_path_from_env(name, path, sizeof path);
 		if (len == 0)
-			len = snprintf(path, sizeof path, "%s/%s",
-				       module_dir, name);
+			len = snprintf(path, sizeof path, "%s", name);
 	} else {
 		len = snprintf(path, sizeof path, "%s", name);
 	}

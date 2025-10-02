@@ -31,6 +31,7 @@ libexec_weston = shared_library(
 	include_directories: common_inc,
 	dependencies: deps_weston,
 	install_dir: dir_module_weston,
+	install_rpath: '$ORIGIN/..',
 	install: true,
 	version: '0.0.0',
 	soversion: 0
@@ -45,7 +46,7 @@ exe_weston = executable(
 	'executable.c',
 	include_directories: common_inc,
 	dependencies: dep_libexec_weston,
-	install_rpath: dir_module_weston,
+	install_rpath: '$ORIGIN/../lib/weston',
 	install: true
 )
 install_headers('weston.h', subdir: 'weston')

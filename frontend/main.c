@@ -481,11 +481,14 @@ wet_client_launch(struct weston_compositor *compositor,
 			}
 		}
 
-		execve(argp[0], argp, envp);
+		execvpe(argp[0], argp, envp);
 
-		if (fail_exec)
+		if (fail_exec) {
+			perror("client launch execvpe");
+			fprintf(stderr, "Used path: %s\n", getenv("PATH"));
 			written = write(STDERR_FILENO, fail_exec,
 					strlen(fail_exec));
+		}
 		_exit(EXIT_FAILURE);
 
 	default:
@@ -1026,7 +1029,7 @@ wet_get_binary_path(const char *name, const char *dir)
 	if (len > 0)
 		return strdup(path);
 
-	len = snprintf(path, sizeof path, "%s/%s", dir, name);
+	len = snprintf(path, sizeof path, "%s", name);
 	if (len >= sizeof path)
 		return NULL;
 
@@ -4343,7 +4346,8 @@ execute_command(struct wet_compositor *wet, int argc, char **argv) {
 		cleanup_for_child_process();
 		execvp(exec_args[0], exec_args);
 		/* execvp shouldn't return */
-		fprintf(stderr, "Failed to execute command line command: %s\n", strerror(errno));
+		fprintf(stderr, "Failed to execute command line command: %s\n", exec_args[0]);
+		perror("Execute command execvp");
 		_exit(1);
 	}
 
