@@ -41,6 +41,7 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
+#include <libgen.h>
 #include <libinput.h>
 #include <libevdev/libevdev.h>
 #include <linux/input.h>
@@ -4494,6 +4495,39 @@ sigint_helper(int sig)
 	raise(SIGUSR2);
 }
 
+static const char* getenv_w_fallback(const char* var) {
+	static const char* fallback = "";
+	const char* v = getenv(var);
+	v = v ? v : fallback;
+	return v;
+}
+
+static void set_paths()
+{
+	// We set PATH and WESTON_DATA_DIR at run time here.
+	// LD_LIBRARY_PATH changes after start-up don't work,
+	// so we set library search paths with rpaths in 
+	// meson.build files.
+	const int buf_size = PATH_MAX + 256;
+	char prefix[buf_size];
+	char new_path[buf_size];
+	char data_dir[buf_size];
+
+	char exe_path[buf_size];
+	char unnorm_pref[buf_size];
+	int n = readlink("/proc/self/exe", exe_path, sizeof(exe_path));
+	exe_path[n] = '\0';
+	snprintf(unnorm_pref, sizeof(prefix), "%s/..", dirname(exe_path));
+	realpath(unnorm_pref, prefix);
+
+	const char* path = getenv_w_fallback("PATH");
+	snprintf(new_path, sizeof(new_path), "%s/bin:%s/libexec:%s", prefix, prefix, path);
+	snprintf(data_dir, sizeof(data_dir), "%s/share/weston", prefix);
+
+	setenv("PATH", new_path, 1);
+	setenv("WESTON_DATA_DIR", data_dir, 1);
+}
+
 WL_EXPORT int
 wet_main(int argc, char *argv[], const struct weston_testsuite_data *test_data)
 {
@@ -4564,6 +4598,8 @@ wet_main(int argc, char *argv[], const struct weston_testsuite_data *test_data)
 		{ WESTON_OPTION_STRING, "logger-scopes", 'l', &log_scopes },
 		{ WESTON_OPTION_STRING, "flight-rec-scopes", 'f', &flight_rec_scopes },
 	};
+
+	set_paths();
 
 	wl_list_init(&wet.layoutput_list);
 	wl_list_init(&wet.backend_list);

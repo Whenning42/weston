@@ -126,7 +126,8 @@ lib_weston = shared_library(
 	cpp_args: '-std=c++17',
 	version: '0.0.@0@'.format(libweston_revision),
 	link_whole: lib_libshared,
-	dependencies: deps_libweston
+	dependencies: deps_libweston,
+	install_rpath: '$ORIGIN/libweston-15:$ORIGIN/weston'
 )
 
 
